@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-zendesk` will be documented in this file.
 
+## Unreleased
+
+### Changed
+- The release workflow also tags merged pull requests from forks; PHPStan runs on every pull request.
+
 ## v14.0.0 - 2026-12-08
 
 ### Breaking
@@ -9,7 +14,7 @@ All notable changes to `laravel-zendesk` will be documented in this file.
 
 ### Changed
 - Dependencies: no constraint or version changes this month; every direct dependency already allows its newest release.
-- CI tests PHP 8.5 with Laravel 13; the release workflow also tags merged pull requests from forks.
+- CI tests PHP 8.5 with Laravel 13.
 
 ## 13.0.0 - 2026-04-03
 
