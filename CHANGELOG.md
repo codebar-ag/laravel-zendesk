@@ -6,6 +6,7 @@ All notable changes to `laravel-zendesk` will be documented in this file.
 
 ### Changed
 - The release workflow also tags merged pull requests from forks; PHPStan runs on every pull request.
+- PHP 8.6 and later are supported (`require.php` `^8.5`).
 
 ## v14.0.0 - 2026-12-08
 
