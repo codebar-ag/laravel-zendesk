@@ -18,12 +18,16 @@ knowledge base and online communities.
 
 | Package 	 | PHP 	       | Laravel 	 | Zendesk 	 |
 |-----------|-------------|-----------|:---------:|
-| v14.0     | 8.5.*       | 13.x      |     ✅     |
+| v14.x     | ^8.5        | ^13.0     |     ✅     |
 | v13.0     | ^8.3 - ^8.5 | 13.x      |     ✅     |
 | v12.0     | ^8.2 - ^8.4 | 12.x      |     ✅     |
 | v11.0     | ^8.2 - ^8.3 | 11.x      |     ✅     |
 | v1.0      | ^8.2        | 10.x      |     ✅     |
 
+### ⬆️ Upgrading to v14
+
+v14 requires PHP 8.5 and Laravel 13; PHP 8.3 and 8.4 are no longer supported. The public API is
+unchanged.
 
 ## Authentication
 
