@@ -2,13 +2,12 @@
 
 All notable changes to `laravel-zendesk` will be documented in this file.
 
-## 14.0.0 - 2026-10-23
+## 15.0.0 - Unreleased
 
 Zendesk is [removing API tokens](https://support.zendesk.com/hc/en-us/articles/10851263566234) for the Support APIs. No new API tokens can be created after 2026-10-27, and all existing tokens stop working on 2027-04-30. This release switches the package to OAuth 2.0. See [UPGRADING.md](UPGRADING.md).
 
 ### Breaking changes
 
-- **PHP 8.5** only.
 - **Authentication:** The `token` (API token) and `basic` (email + password) methods are removed, together with the `email_address`, `password` and `api_token` config keys and `ZendeskConnector::setAuth()`.
 - **Authentication:** The default method is now `oauth`. `access_token` is the only other method.
 - **Config:** `config/zendesk.php` has a new structure (`auth.oauth.*`, `auth.access_token`, `cache.*`). Republish the config if you published it before.
@@ -43,11 +42,26 @@ Zendesk is [removing API tokens](https://support.zendesk.com/hc/en-us/articles/1
 - Live tests (`tests/Live`, `composer test:record`) record real Zendesk responses as redacted Saloon fixtures and replay them offline. The fixtures shipped with this release are hand-written placeholders until they are recorded against a live account. Tests use the `Saloon::fake()` facade.
 - `AllTicketsRequest` accepts `perPage`, `page`, `sortBy` and `sortOrder`.
 - PHPStan level raised from 5 to 8. The test suite blocks stray HTTP requests. 133 Pest 5 tests (including 7 live tests replaying fixtures) cover authentication, token caching, retries, requests and DTOs.
-- CI runs on PHP 8.5 only. The stale `.php-cs-fixer.dist.php` was removed, and `composer format` now runs Pint.
+- The stale `.php-cs-fixer.dist.php` was removed, and `composer format` now runs Pint.
 
 ### Release tagging
 
-- Ship this release as **`v14.0.0`** (semver major). When merging to `main`, include **`#major`** in the merge (or squash) commit message.
+- Ship this release as **`v15.0.0`** (semver major). When merging to `main`, include **`#major`** in the merge (or squash) commit message.
+
+## v14.1.0 - 2026-12-08
+
+### Changed
+- The release workflow also tags merged pull requests from forks; PHPStan runs on every pull request.
+- PHP 8.6 and later are supported (`require.php` `^8.5`).
+
+## v14.0.0 - 2026-12-08
+
+### Breaking
+- v14 supports PHP 8.5 and Laravel 13 only; PHP 8.3 and 8.4 are no longer supported.
+
+### Changed
+- Dependencies: no constraint or version changes this month; every direct dependency already allows its newest release.
+- CI tests PHP 8.5 with Laravel 13.
 
 ## 13.0.0 - 2026-04-03
 

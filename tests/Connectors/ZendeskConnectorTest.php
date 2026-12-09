@@ -43,6 +43,12 @@ describe('base url', function () {
         '-acme',
         'acme-',
         'ac me',
+        'evil.example.com?',
+        'evil.example.com#',
+        'codebar:8080',
+        'codebar ',
+        "codebar\n",
+        str_repeat('a', 64),
     ])->throws(ZendeskConfigurationException::class, 'Invalid subdomain provided');
 
     it('accepts subdomains with digits and dashes', function () {

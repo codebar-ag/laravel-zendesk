@@ -10,7 +10,7 @@
 This package gives you a quick start for working with the Zendesk Support API (tickets and attachments) from Laravel. It is built on [Saloon](https://docs.saloon.dev) and authenticates with **OAuth 2.0**.
 
 > [!IMPORTANT]
-> Zendesk is [removing API tokens](https://support.zendesk.com/hc/en-us/articles/10851263566234) for the Support APIs. No new API tokens can be created after **October 27, 2026**, and all existing tokens stop working on **April 30, 2027**. Starting with **v14**, this package only supports OAuth. See [UPGRADING.md](UPGRADING.md) for how to migrate.
+> Zendesk is [removing API tokens](https://support.zendesk.com/hc/en-us/articles/10851263566234) for the Support APIs. No new API tokens can be created after **October 27, 2026**, and all existing tokens stop working on **April 30, 2027**. Starting with **v15**, this package only supports OAuth. See [UPGRADING.md](UPGRADING.md) for how to migrate.
 
 ## 💡 What is Zendesk?
 
@@ -21,7 +21,8 @@ knowledge base and online communities.
 
 | Package 	 | PHP 	       | Laravel 	 | Authentication          |
 |-----------|-------------|-----------|-------------------------|
-| v14.0     | 8.5         | 13.x      | OAuth 2.0               |
+| v15.x     | ^8.5        | ^13.0     | OAuth 2.0               |
+| v14.x     | ^8.5        | ^13.0     | Basic, API token        |
 | v13.0     | ^8.3 - ^8.5 | 13.x      | Basic, API token        |
 | v12.0     | ^8.2 - ^8.4 | 12.x      | Basic, API token        |
 | v11.0     | ^8.2 - ^8.3 | 11.x      | Basic, API token        |
@@ -33,8 +34,8 @@ knowledge base and online communities.
 |---------------------------------------------|----------------|:---------:|
 | OAuth client credentials (server to server) | `oauth`        |     ✅     |
 | OAuth access token (managed by your app)    | `access_token` |     ✅     |
-| API token                                   | –              |  ❌ (v13)  |
-| Basic Auth (email + password)               | –              |  ❌ (v13)  |
+| API token                                   | –              |  ❌ (until v14)  |
+| Basic Auth (email + password)               | –              |  ❌ (until v14)  |
 
 ### Create an OAuth client in Zendesk
 

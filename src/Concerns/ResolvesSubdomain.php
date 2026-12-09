@@ -16,7 +16,8 @@ trait ResolvesSubdomain
             throw new ZendeskConfigurationException('No subdomain provided.');
         }
 
-        if (preg_match('/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/i', $subdomain) !== 1) {
+        // Only a single DNS label, so the value cannot redirect requests (and credentials) to another host.
+        if (preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\z/i', $subdomain) !== 1) {
             throw new ZendeskConfigurationException(sprintf('Invalid subdomain provided: "%s".', $subdomain));
         }
 
