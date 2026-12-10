@@ -77,14 +77,14 @@ ZENDESK_CACHE_STORE=                                 # optional, cache store for
 With the `oauth` method, the connector uses the OAuth **client credentials** grant (`POST https://{subdomain}.zendesk.com/oauth/tokens`):
 
 - Before the first request, the package requests an access token and sends it as `Authorization: Bearer …`.
-- The token is cached in your Laravel cache and renewed automatically 60 seconds before it expires. New Zendesk OAuth clients issue tokens that are valid for 30 minutes by default.
+- The token is cached in your Laravel cache and renewed automatically 60 seconds before it expires. The lifetime is whatever Zendesk returns in `expires_in`; set `ZENDESK_OAUTH_EXPIRES_IN` to request a specific one. A token without an expiry is cached for 24 hours.
 - A cache lock makes sure that parallel workers request only one token at a time.
 - If Zendesk rejects a cached token with `401`, the token is discarded and the request is retried **once** with a fresh token.
 
 > [!TIP]
 > Use a shared cache store (Redis, database, …) in production. With the `array` store, every PHP process requests its own token.
 
-The automatic retry applies to `$connector->send()`. Requests sent with `sendAsync()` or `pool()` still use the cached token, but they are not retried.
+The automatic retry applies to `$connector->send()`. For uploads, the file stream is rewound before the retry; a stream that cannot be rewound is not retried. Requests sent with `sendAsync()` or `pool()` still use the cached token, but they are not retried.
 
 ### Using your own access token
 
@@ -225,6 +225,7 @@ $ticketResponse = $connector->send(
             ]),
             'priority' => TicketPriority::URGENT,
             "subject" => "My printer is on fire!",
+            "tags" => ["printer", "hardware"],
             "custom_fields" => [
                 [
                     "id" => 12345678910111,
