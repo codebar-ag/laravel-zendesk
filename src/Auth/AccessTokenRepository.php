@@ -6,6 +6,7 @@ use CodebarAg\Zendesk\Dto\OAuth\AccessTokenDTO;
 use CodebarAg\Zendesk\Exceptions\ZendeskAuthenticationException;
 use CodebarAg\Zendesk\Requests\OAuth\CreateAccessTokenRequest;
 use Illuminate\Contracts\Cache\LockProvider;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\Cache;
 use JsonException;
@@ -14,6 +15,8 @@ class AccessTokenRepository
 {
     // Renew tokens a bit before Zendesk expires them to avoid races with in-flight requests.
     public const int EXPIRY_BUFFER = 60;
+
+    public const int LOCK_SECONDS = 10;
 
     protected Repository $cache;
 
@@ -40,8 +43,15 @@ class AccessTokenRepository
         }
 
         // Only one process fetches a token, the others wait and read it from the cache.
-        return $store->lock($this->key().':lock', 10)
-            ->block(10, fn (): string => $this->cached() ?? $this->refresh());
+        try {
+            return $store->lock($this->key().':lock', self::LOCK_SECONDS)
+                ->block(self::LOCK_SECONDS, fn (): string => $this->cached() ?? $this->refresh());
+        } catch (LockTimeoutException) {
+            // The process holding the lock may have finished in the meantime.
+            return $this->cached() ?? throw new ZendeskAuthenticationException(
+                'Timed out waiting for another process to obtain a Zendesk OAuth access token.',
+            );
+        }
     }
 
     public function refresh(): string

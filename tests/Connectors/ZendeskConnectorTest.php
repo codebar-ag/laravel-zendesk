@@ -6,9 +6,11 @@ use CodebarAg\Zendesk\Auth\ZendeskOAuthConnector;
 use CodebarAg\Zendesk\Exceptions\ZendeskAuthenticationException;
 use CodebarAg\Zendesk\Exceptions\ZendeskConfigurationException;
 use CodebarAg\Zendesk\Requests\CountTicketsRequest;
+use CodebarAg\Zendesk\Requests\CreateAttachmentRequest;
 use CodebarAg\Zendesk\Requests\OAuth\CreateAccessTokenRequest;
 use CodebarAg\Zendesk\Requests\SingleTicketRequest;
 use CodebarAg\Zendesk\ZendeskConnector;
+use Psr\Http\Message\StreamInterface;
 use Saloon\Exceptions\Request\Statuses\NotFoundException;
 use Saloon\Http\Auth\TokenAuthenticator;
 use Saloon\Http\Faking\MockResponse;
@@ -192,6 +194,46 @@ describe('oauth', function () {
         expect($response->status())->toBe(401);
         $mockClient->assertSentCount(2, CreateAccessTokenRequest::class);
         $mockClient->assertSentCount(2, CountTicketsRequest::class);
+    });
+
+    it('rewinds an upload stream before retrying', function () {
+        $bodies = [];
+
+        fakeZendesk([
+            CreateAttachmentRequest::class => function (PendingRequest $request) use (&$bodies) {
+                // Reading the stream to its end is what the HTTP client does when it sends the request.
+                $bodies[] = stream_get_contents($request->body()->all());
+
+                return count($bodies) === 1
+                    ? MockResponse::make(['error' => 'invalid_token'], 401)
+                    : MockResponse::make(['upload' => ['token' => 'upload-token']], 201);
+            },
+        ]);
+
+        $stream = fopen('php://memory', 'r+');
+        fwrite($stream, 'file-contents');
+        rewind($stream);
+
+        $response = new ZendeskConnector()->send(new CreateAttachmentRequest('test.txt', 'text/plain', $stream));
+
+        expect($response->status())->toBe(201)
+            ->and($bodies)->toBe(['file-contents', 'file-contents']);
+    });
+
+    it('does not retry an upload whose stream cannot be rewound', function () {
+        $mockClient = fakeZendesk([
+            CreateAttachmentRequest::class => MockResponse::make(['error' => 'invalid_token'], 401),
+        ]);
+
+        $stream = Mockery::mock(StreamInterface::class);
+        $stream->shouldReceive('isSeekable')->andReturnFalse();
+        $stream->shouldNotReceive('rewind');
+
+        $response = new ZendeskConnector()->send(new CreateAttachmentRequest('test.txt', 'text/plain', $stream));
+
+        expect($response->status())->toBe(401);
+        $mockClient->assertSentCount(1, CreateAttachmentRequest::class);
+        $mockClient->assertSentCount(1, CreateAccessTokenRequest::class);
     });
 
     it('does not retry other failed responses', function (int $status) {

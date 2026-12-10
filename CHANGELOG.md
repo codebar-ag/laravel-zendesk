@@ -33,6 +33,8 @@ Zendesk is [removing API tokens](https://support.zendesk.com/hc/en-us/articles/1
 ### Fixed
 
 - `ZendeskAuthenticationException` handles non-JSON error responses from the token endpoint.
+- A file upload that is retried after a `401` rewinds its stream first, so the retry no longer uploads an empty file. Streams that cannot be rewound are not retried.
+- Waiting too long for the token lock throws `ZendeskAuthenticationException` instead of Laravel's `LockTimeoutException`.
 - `CommentDTO` no longer throws a `TypeError` for comments with `created_at` or a string `plain_body`.
 - `UploadDTO` no longer throws when the upload has no attachments.
 - `AttachmentDTO`/`ThumbnailDTO` no longer pass `null` to `MalwareScanResult::tryFrom()`.
@@ -41,7 +43,7 @@ Zendesk is [removing API tokens](https://support.zendesk.com/hc/en-us/articles/1
 
 - Live tests (`tests/Live`, `composer test:record`) record real Zendesk responses as redacted Saloon fixtures and replay them offline. The fixtures shipped with this release are hand-written placeholders until they are recorded against a live account. Tests use the `Saloon::fake()` facade.
 - `AllTicketsRequest` accepts `perPage`, `page`, `sortBy` and `sortOrder`.
-- PHPStan level raised from 5 to 8. The test suite blocks stray HTTP requests. 133 Pest 5 tests (including 7 live tests replaying fixtures) cover authentication, token caching, retries, requests and DTOs.
+- PHPStan level raised from 5 to 8. The test suite blocks stray HTTP requests. Pest 5 tests (including 7 live tests replaying fixtures) cover authentication, token caching, retries, requests and DTOs.
 - The stale `.php-cs-fixer.dist.php` was removed, and `composer format` now runs Pint.
 
 ### Release tagging

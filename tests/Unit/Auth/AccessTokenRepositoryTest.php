@@ -5,6 +5,11 @@ use CodebarAg\Zendesk\Auth\OAuthCredentials;
 use CodebarAg\Zendesk\Exceptions\ZendeskAuthenticationException;
 use CodebarAg\Zendesk\Exceptions\ZendeskException;
 use CodebarAg\Zendesk\Requests\OAuth\CreateAccessTokenRequest;
+use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Contracts\Cache\LockProvider;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Contracts\Cache\Store;
 use Illuminate\Support\Facades\Cache;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\PendingRequest;
@@ -174,6 +179,41 @@ it('works with cache stores without lock support', function () {
 
     expect($repository->get())->toBe('test-access-token');
     $mockClient->assertSentCount(1, CreateAccessTokenRequest::class);
+});
+
+it('throws an authentication exception when waiting for the token lock times out', function () {
+    $mockClient = fakeZendesk();
+
+    $lock = Mockery::mock(Lock::class);
+    $lock->shouldReceive('block')->andThrow(new LockTimeoutException);
+
+    $store = Mockery::mock(Store::class, LockProvider::class);
+    $store->shouldReceive('lock')->andReturn($lock);
+
+    $cache = Mockery::mock(Repository::class);
+    $cache->shouldReceive('get')->andReturnNull();
+    $cache->shouldReceive('getStore')->andReturn($store);
+
+    $repository = new AccessTokenRepository('codebar-zendesk', new OAuthCredentials('test-client', 'test-secret'), $cache);
+
+    expect(fn () => $repository->get())->toThrow(ZendeskAuthenticationException::class, 'Timed out waiting');
+    $mockClient->assertNothingSent();
+});
+
+it('uses a token another process cached while waiting for the lock timed out', function () {
+    $lock = Mockery::mock(Lock::class);
+    $lock->shouldReceive('block')->andThrow(new LockTimeoutException);
+
+    $store = Mockery::mock(Store::class, LockProvider::class);
+    $store->shouldReceive('lock')->andReturn($lock);
+
+    $cache = Mockery::mock(Repository::class);
+    $cache->shouldReceive('get')->andReturn(null, 'token-from-other-process');
+    $cache->shouldReceive('getStore')->andReturn($store);
+
+    $repository = new AccessTokenRepository('codebar-zendesk', new OAuthCredentials('test-client', 'test-secret'), $cache);
+
+    expect($repository->get())->toBe('token-from-other-process');
 });
 
 it('throws an authentication exception when Zendesk rejects the client', function () {

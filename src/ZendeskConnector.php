@@ -7,12 +7,15 @@ use CodebarAg\Zendesk\Auth\AuthMethod;
 use CodebarAg\Zendesk\Auth\OAuthCredentials;
 use CodebarAg\Zendesk\Concerns\ResolvesSubdomain;
 use CodebarAg\Zendesk\Exceptions\ZendeskConfigurationException;
+use Psr\Http\Message\StreamInterface;
 use Saloon\Contracts\Authenticator;
+use Saloon\Contracts\Body\HasBody;
 use Saloon\Http\Auth\TokenAuthenticator;
 use Saloon\Http\Connector;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
+use Saloon\Repositories\Body\StreamBodyRepository;
 
 class ZendeskConnector extends Connector
 {
@@ -63,9 +66,46 @@ class ZendeskConnector extends Connector
             return $response;
         }
 
+        if (! $this->rewindBody($request)) {
+            return $response;
+        }
+
         $this->tokens()->forget();
 
         return parent::send($request, $mockClient, $handleRetry);
+    }
+
+    /**
+     * A stream body (file upload) was read by the first attempt. It is rewound for the retry;
+     * a stream that cannot be rewound is not sent again, because that would upload an empty file.
+     */
+    protected function rewindBody(Request $request): bool
+    {
+        if (! $request instanceof HasBody) {
+            return true;
+        }
+
+        $body = $request->body();
+
+        if (! $body instanceof StreamBodyRepository) {
+            return true;
+        }
+
+        $stream = $body->all();
+
+        if ($stream instanceof StreamInterface) {
+            if (! $stream->isSeekable()) {
+                return false;
+            }
+
+            $stream->rewind();
+
+            return true;
+        }
+
+        return is_resource($stream)
+            && stream_get_meta_data($stream)['seekable']
+            && rewind($stream);
     }
 
     public function authMethod(): AuthMethod
