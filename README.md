@@ -470,6 +470,7 @@ composer format
 Please review [our security policy](.github/SECURITY.md) on reporting security vulnerabilities.
 
 ## 🙏 Credits
+- [Tobias Brogle](https://github.com/Astro2006)
 - [Sebastian Bürgin-Fix](https://github.com/StanBarrows)
 - [All Contributors](../../contributors)
 - [Skeleton Repository from Spatie](https://github.com/spatie/package-skeleton-laravel)
