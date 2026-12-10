@@ -2,7 +2,10 @@
 
 All notable changes to `laravel-zendesk` will be documented in this file.
 
-## 15.0.0 - Unreleased
+## v14.2.0 - Unreleased
+
+> [!WARNING]
+> This release contains breaking changes although it is a minor version: API token and basic authentication are removed. A plain `composer update` on `^14.0` installs it. Pin to `~14.1.0` if you are not ready to switch to OAuth.
 
 Zendesk is [removing API tokens](https://support.zendesk.com/hc/en-us/articles/10851263566234) for the Support APIs. No new API tokens can be created after 2026-10-27, and all existing tokens stop working on 2027-04-30. This release switches the package to OAuth 2.0. See [UPGRADING.md](UPGRADING.md).
 
@@ -49,7 +52,7 @@ Zendesk is [removing API tokens](https://support.zendesk.com/hc/en-us/articles/1
 
 ### Release tagging
 
-- Ship this release as **`v15.0.0`** (semver major). When merging to `main`, include **`#major`** in the merge (or squash) commit message.
+- Ship this release as **`v14.2.0`**. That is the default minor bump: merge without a bump keyword in the pull request title.
 
 ## v14.1.0 - 2026-12-08
 

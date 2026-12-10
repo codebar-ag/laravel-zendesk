@@ -1,8 +1,11 @@
 # Upgrading
 
-## From v14 to v15
+## From v14.1 to v14.2
 
-v15 replaces API token and basic authentication with **OAuth 2.0**. Zendesk is removing API tokens for the Support APIs:
+> [!WARNING]
+> v14.2 is a breaking release inside the v14 line. A plain `composer update` on `^14.0` installs it. If you still use an API token or basic auth, pin `codebar-ag/laravel-zendesk` to `~14.1.0` until you have migrated.
+
+v14.2 replaces API token and basic authentication with **OAuth 2.0**. Zendesk is removing API tokens for the Support APIs:
 
 | Date           | What happens                                    |
 |----------------|-------------------------------------------------|
@@ -16,7 +19,7 @@ Source: [Announcing the removal of API tokens](https://support.zendesk.com/hc/en
 - PHP **^8.5**
 - Laravel **13**
 
-These are the same requirements as v14.
+These are the same requirements as v14.0 and v14.1.
 
 ### 2. Create an OAuth client in Zendesk
 
@@ -50,7 +53,7 @@ Access tokens are cached. Use a shared cache store (Redis, database, …) in pro
 
 ### 4. Code changes
 
-| v15                                                    | v15                                                                   |
+| v14.1 and earlier                                      | v14.2                                                                 |
 |--------------------------------------------------------|-----------------------------------------------------------------------|
 | `$connector->setAuth()`                                | Removed                                                               |
 | `catch (\Exception $e)` for config errors              | `catch (ZendeskConfigurationException $e)`                            |
@@ -77,6 +80,6 @@ MockClient::global([
 
 You can also skip OAuth in tests: set `ZENDESK_AUTHENTICATION_METHOD=access_token` and `ZENDESK_ACCESS_TOKEN=fake`.
 
-## From v13 to v14
+## From v13 to v14.0
 
 v14 requires PHP 8.5 and Laravel 13; PHP 8.3 and 8.4 are no longer supported. The public API is unchanged.
