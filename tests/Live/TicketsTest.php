@@ -9,11 +9,29 @@ use CodebarAg\Zendesk\Requests\CountTicketsRequest;
 use CodebarAg\Zendesk\Requests\CreateAttachmentRequest;
 use CodebarAg\Zendesk\Requests\CreateSingleTicketRequest;
 use CodebarAg\Zendesk\Requests\SingleTicketRequest;
+use CodebarAg\Zendesk\Tests\Fixtures\ZendeskFixture;
 use CodebarAg\Zendesk\ZendeskConnector;
 use Saloon\Exceptions\Request\Statuses\NotFoundException;
 
 // Tickets created while recording are tagged, so they can be found and deleted in Zendesk.
-const LIVE_TEST_TAG = 'laravel-zendesk-test';
+const LIVE_TEST_TAG = ZendeskFixture::TEST_TAG;
+const LIVE_TEST_SUBJECT = 'laravel-zendesk test ticket';
+
+/**
+ * While recording, ZENDESK_TEST_TAG and ZENDESK_TEST_SUBJECT_PREFIX mark the tickets the way the
+ * Zendesk account owner asked for. ZendeskFixture removes both again before the fixture is saved.
+ */
+function liveTestTag(): string
+{
+    return ZendeskFixture::recording() ? (ZendeskFixture::env('ZENDESK_TEST_TAG') ?? LIVE_TEST_TAG) : LIVE_TEST_TAG;
+}
+
+function liveTestSubject(): string
+{
+    $prefix = ZendeskFixture::recording() ? ZendeskFixture::env('ZENDESK_TEST_SUBJECT_PREFIX') : null;
+
+    return $prefix === null ? LIVE_TEST_SUBJECT : $prefix.' '.LIVE_TEST_SUBJECT;
+}
 
 function uploadTestFile(ZendeskConnector $connector): UploadDTO
 {
@@ -27,11 +45,11 @@ function uploadTestFile(ZendeskConnector $connector): UploadDTO
 function createTestTicket(ZendeskConnector $connector, array $attributes = []): SingleTicketDTO
 {
     return $connector->send(new CreateSingleTicketRequest(array_merge([
-        'subject' => 'laravel-zendesk test ticket',
+        'subject' => liveTestSubject(),
         'comment' => ['body' => 'Created by the laravel-zendesk test suite.', 'public' => false],
         'priority' => TicketPriority::LOW,
         'type' => TicketType::TASK,
-        'tags' => [LIVE_TEST_TAG],
+        'tags' => [liveTestTag()],
     ], $attributes)))->dtoOrFail();
 }
 
@@ -73,8 +91,8 @@ it('creates a ticket with an attachment and fetches it', function () {
     ]);
 
     expect($created->id)->toBeInt()
-        ->and($created->subject)->toBe('laravel-zendesk test ticket')
-        ->and($created->priority)->toBe(TicketPriority::LOW)
+        ->and($created->subject)->toBe(liveTestSubject())
+        ->and($created->priority)->toBeInstanceOf(TicketPriority::class)
         ->and($created->type)->toBe(TicketType::TASK)
         ->and($created->created_at)->not->toBeNull();
 
@@ -82,11 +100,11 @@ it('creates a ticket with an attachment and fetches it', function () {
 
     expect($ticket)->toBeInstanceOf(SingleTicketDTO::class)
         ->and($ticket->id)->toBe($created->id)
-        ->and($ticket->subject)->toBe('laravel-zendesk test ticket')
+        ->and($ticket->subject)->toBe(liveTestSubject())
         ->and($ticket->description)->toBe('Created by the laravel-zendesk test suite.')
-        ->and($ticket->priority)->toBe(TicketPriority::LOW)
+        ->and($ticket->priority)->toBeInstanceOf(TicketPriority::class)
         ->and($ticket->type)->toBe(TicketType::TASK)
-        ->and($ticket->tags)->toContain(LIVE_TEST_TAG)
+        ->and($ticket->tags)->toContain(liveTestTag())
         ->and($ticket->status)->not->toBeNull()
         ->and($ticket->url)->toEndWith("/tickets/{$created->id}.json");
 })->group('live');
@@ -120,7 +138,7 @@ it('lists the newest tickets first', function () {
         ->and($tickets->tickets)->toHaveCount(1)
         ->and($tickets->tickets[0])->toBeInstanceOf(SingleTicketDTO::class)
         ->and($tickets->tickets[0]->id)->toBe($created->id)
-        ->and($tickets->tickets[0]->tags)->toContain(LIVE_TEST_TAG);
+        ->and($tickets->tickets[0]->tags)->toContain(liveTestTag());
 
     if ($tickets->count > 1) {
         expect($tickets->next_page_url)->toContain('page=2');

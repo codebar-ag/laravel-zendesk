@@ -1,27 +1,43 @@
 {
     "statusCode": 200,
     "headers": {
-        "Date": [
-            "Fri, 23 Oct 2026 12:00:00 GMT"
-        ],
-        "Content-Type": [
-            "application/json; charset=utf-8"
-        ],
-        "x-zendesk-api-version": [
-            "v2"
-        ],
-        "x-rate-limit": [
-            "700"
-        ],
-        "x-rate-limit-remaining": [
-            "699"
-        ],
-        "Set-Cookie": "REDACTED",
-        "x-request-id": "REDACTED"
+        "Date": "Thu, 10 Dec 2026 16:40:08 GMT",
+        "Content-Type": "application\/json; charset=utf-8",
+        "Transfer-Encoding": "chunked",
+        "Connection": "keep-alive",
+        "Server": "cloudflare",
+        "Nel": "REDACTED",
+        "x-zendesk-api-version": "v2",
+        "x-zendesk-application-version": "v27383",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "X-Zendesk-API-Warn,X-Zendesk-User-Id,X-Zendesk-User-Session-Expires-At,WWW-Authenticate",
+        "x-rate-limit": "400",
+        "ratelimit-limit": "400",
+        "x-rate-limit-remaining": "398",
+        "ratelimit-remaining": "398",
+        "ratelimit-reset": "52",
+        "zendesk-ratelimit-tickets-index": "total=100000; remaining=99999; resets=52",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "etag": "W\/\"57eb2608ca02d77536205ba7d3f7f038\"",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "set-cookie": "REDACTED",
+        "x-zendesk-origin-server": "REDACTED",
+        "x-request-id": "REDACTED",
+        "x-runtime": "0.087193",
+        "x-envoy-upstream-service-time": "91",
+        "x-request-validation": "matched",
+        "x-openapi-route-path": "\/api\/v2\/tickets",
+        "zendesk-service": "classic",
+        "x-zendesk-zorg": "yes",
+        "Report-To": "REDACTED",
+        "vary": "Accept-Encoding",
+        "via": "zorg",
+        "x-envoy-decorator-operation": "\/api\/v2\/tickets",
+        "cf-cache-status": "DYNAMIC",
+        "CF-RAY": "REDACTED"
     },
-    "data": "{\"tickets\": [{\"url\": \"https://codebar-zendesk.zendesk.com/api/v2/tickets/1001.json\", \"id\": 1001, \"external_id\": null, \"via\": {\"channel\": \"api\", \"source\": {\"from\": {}, \"to\": {}, \"rel\": null}}, \"created_at\": \"2026-10-23T12:00:00Z\", \"updated_at\": \"2026-10-23T12:00:00Z\", \"generated_timestamp\": 1792756800, \"type\": \"task\", \"subject\": \"laravel-zendesk test ticket\", \"raw_subject\": \"laravel-zendesk test ticket\", \"description\": \"Created by the laravel-zendesk test suite.\", \"priority\": \"low\", \"status\": \"open\", \"custom_status_id\": 900000000010, \"recipient\": null, \"requester_id\": 900000000001, \"submitter_id\": 900000000001, \"assignee_id\": 900000000001, \"organization_id\": null, \"group_id\": 900000000020, \"collaborator_ids\": [], \"follower_ids\": [], \"email_cc_ids\": [], \"forum_topic_id\": null, \"problem_id\": null, \"has_incidents\": false, \"is_public\": false, \"due_at\": null, \"tags\": [\"laravel-zendesk-test\"], \"custom_fields\": [], \"satisfaction_rating\": null, \"sharing_agreement_ids\": [], \"fields\": [], \"followup_ids\": [], \"ticket_form_id\": 900000000030, \"brand_id\": 900000000040, \"allow_channelback\": false, \"allow_attachments\": true, \"from_messaging_channel\": false}], \"next_page\": \"https://codebar-zendesk.zendesk.com/api/v2/tickets.json?page=2&per_page=1&sort_by=created_at&sort_order=desc\", \"previous_page\": null, \"count\": 12}",
-    "context": {
-        "synthetic": true,
-        "note": "Hand-written placeholder based on the Zendesk API reference. Replace with `composer test:record`."
-    }
+    "data": "{\"tickets\":[{\"url\":\"https:\\\/\\\/codebar-zendesk.zendesk.com\\\/api\\\/v2\\\/tickets\\\/1.json\",\"id\":1,\"external_id\":null,\"via\":{\"channel\":\"api\",\"source\":{\"from\":[],\"to\":[],\"rel\":null}},\"created_at\":\"2026-12-10T16:40:07Z\",\"updated_at\":\"2026-12-10T16:40:07Z\",\"generated_timestamp\":1796920807,\"type\":\"task\",\"subject\":\"laravel-zendesk test ticket\",\"raw_subject\":\"laravel-zendesk test ticket\",\"description\":\"Created by the laravel-zendesk test suite.\",\"priority\":\"normal\",\"status\":\"new\",\"recipient\":null,\"requester_id\":1001,\"submitter_id\":1001,\"assignee_id\":null,\"organization_id\":2001,\"group_id\":3001,\"collaborator_ids\":[],\"follower_ids\":[],\"email_cc_ids\":[],\"forum_topic_id\":null,\"problem_id\":null,\"has_incidents\":false,\"is_public\":false,\"due_at\":null,\"tags\":[\"laravel-zendesk-test\"],\"custom_fields\":[],\"satisfaction_rating\":{\"score\":\"unoffered\"},\"sharing_agreement_ids\":[],\"custom_status_id\":6001,\"encoded_id\":\"REDACTED\",\"fields\":[],\"followup_ids\":[],\"ticket_form_id\":5001,\"brand_id\":4001,\"allow_channelback\":false,\"allow_attachments\":true,\"from_messaging_channel\":false,\"support_type\":\"agent\"}],\"next_page\":\"https:\\\/\\\/codebar-zendesk.zendesk.com\\\/api\\\/v2\\\/tickets.json?page=2&per_page=1&sort_by=created_at&sort_order=desc\",\"previous_page\":null,\"count\":2}",
+    "context": []
 }

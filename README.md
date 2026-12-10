@@ -79,7 +79,7 @@ ZENDESK_CACHE_STORE=                                 # optional, cache store for
 With the `oauth` method, the connector uses the OAuth **client credentials** grant (`POST https://{subdomain}.zendesk.com/oauth/tokens`):
 
 - Before the first request, the package requests an access token and sends it as `Authorization: Bearer …`.
-- The token is cached in your Laravel cache and renewed automatically 60 seconds before it expires. The lifetime is whatever Zendesk returns in `expires_in`; set `ZENDESK_OAUTH_EXPIRES_IN` to request a specific one. A token without an expiry is cached for 24 hours.
+- The token is cached in your Laravel cache and renewed automatically 60 seconds before it expires. The lifetime is whatever Zendesk returns in `expires_in` (30 minutes in our recording); set `ZENDESK_OAUTH_EXPIRES_IN` to request a specific one. A token without an expiry is cached for 24 hours.
 - A cache lock makes sure that parallel workers request only one token at a time.
 - If Zendesk rejects a cached token with `401`, the token is discarded and the request is retried **once** with a fresh token.
 
@@ -404,32 +404,40 @@ composer analyse
 
 ### Live tests with recorded fixtures
 
-The tests in `tests/Live` run against **real Zendesk responses** that were recorded with Saloon fixtures (`tests/Fixtures/Saloon`). On a normal run they replay those fixtures offline. If a fixture is missing, its test is skipped.
-
-> [!NOTE]
-> The fixtures in this repository are currently **hand-written placeholders** based on the Zendesk API reference. They are marked with `"synthetic": true` in their `context`. Until they are recorded against a real Zendesk account, the test `replays fixtures recorded from the live Zendesk API` is skipped as a reminder.
+The tests in `tests/Live` replay **real Zendesk responses** that were recorded with Saloon fixtures (`tests/Fixtures/Saloon`). A normal run replays them offline. If a fixture is missing, its test is skipped.
 
 To record or refresh the fixtures against your Zendesk account:
 
-1. Create a confidential OAuth client with `read write` scope. Use a **sandbox or test account**.
+1. Create a confidential OAuth client that allows `tickets:read tickets:write`.
 2. Put the credentials in your local, git-ignored `phpunit.xml`:
    ```xml
    <env name="ZENDESK_SUBDOMAIN" value="your-subdomain"/>
    <env name="ZENDESK_OAUTH_CLIENT_ID" value="your-client-id"/>
    <env name="ZENDESK_OAUTH_CLIENT_SECRET" value="your-client-secret"/>
+   <env name="ZENDESK_OAUTH_SCOPES" value="tickets:read tickets:write"/>
    ```
 3. Run:
    ```bash
    composer test:record
    ```
 
-Record mode sends every live test request to Zendesk and overwrites the fixtures. Before saving, [`ZendeskFixture`](tests/Fixtures/ZendeskFixture.php) redacts:
-- access and refresh tokens
-- email addresses, names and phone numbers
-- cookies and tracing headers
-- your subdomain, which is replaced with `codebar-zendesk`
+Record mode sends every live test request to Zendesk and overwrites the fixtures. It creates **two internal test tickets** (private comment, no requester or CC set, so the requester is the user the OAuth client acts as). They are tagged `laravel-zendesk-test`. To mark them the way your Zendesk team asks for, set a subject prefix and a tag for the run:
 
-Review the diff before committing the fixtures. Recording creates test tickets tagged `laravel-zendesk-test`, which you can bulk-delete in Zendesk.
+```bash
+ZENDESK_TEST_SUBJECT_PREFIX='[TEST]' ZENDESK_TEST_TAG=my_test_tag composer test:record
+```
+
+Before saving, [`ZendeskFixture`](tests/Fixtures/ZendeskFixture.php) redacts:
+- access, refresh and upload tokens, and attachment download links
+- email addresses, names and phone numbers
+- the IP address and location the recording was made from
+- ids of users, organizations, groups, brands, forms and statuses, custom fields, and tags added by the account's triggers
+- ticket numbers and ticket counts (replaced with `1` and `2`)
+- the audit events of the account's triggers (only the comment is kept)
+- cookies and tracing headers
+- your subdomain, which is replaced with `codebar-zendesk`, and the subject prefix and tag from above
+
+Review the diff before committing the fixtures, and delete the test tickets in Zendesk afterwards.
 
 ### Testing your own app
 
