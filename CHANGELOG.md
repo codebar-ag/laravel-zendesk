@@ -23,6 +23,7 @@ Zendesk is [removing API tokens](https://support.zendesk.com/hc/en-us/articles/1
 ### Added
 
 - OAuth 2.0 **client credentials** authentication. Tokens are requested from `/oauth/tokens`, cached with a lock, renewed before they expire, and a request that gets a `401` is retried once with a fresh token.
+- OAuth 2.0 **authorization code** flow for apps that act on behalf of individual Zendesk users: `Zendesk::oauth()` / `ZendeskOAuthConnector` build the authorization URL (with optional PKCE), exchange the code and refresh tokens. New `ExchangeAuthorizationCodeRequest`, `RefreshAccessTokenRequest` and the `auth.oauth.redirect_uri` config key (`ZENDESK_OAUTH_REDIRECT_URI`).
 - `access_token` method, and support for `$connector->authenticate(new TokenAuthenticator(...))` at runtime.
 - `OAuthCredentials`, `AccessTokenRepository`, `ZendeskOAuthConnector`, `CreateAccessTokenRequest` and `AccessTokenDTO`.
 - `new ZendeskConnector(subdomain: ..., credentials: ...)` and `Zendesk::connector(...)` for multiple Zendesk accounts.

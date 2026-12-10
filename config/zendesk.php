@@ -8,12 +8,13 @@ return [
         // 'oauth' (client credentials grant, recommended) or 'access_token'
         'method' => env('ZENDESK_AUTHENTICATION_METHOD', 'oauth'),
 
-        // Used by the 'oauth' method
+        // Used by the 'oauth' method and by the authorization code flow
         'oauth' => [
             'client_id' => env('ZENDESK_OAUTH_CLIENT_ID'),
             'client_secret' => env('ZENDESK_OAUTH_CLIENT_SECRET'),
             'scopes' => env('ZENDESK_OAUTH_SCOPES', 'read write'), // space separated
             'expires_in' => env('ZENDESK_OAUTH_EXPIRES_IN'), // seconds, 300 - 172800, null = Zendesk default
+            'redirect_uri' => env('ZENDESK_OAUTH_REDIRECT_URI'), // only for the authorization code flow
         ],
 
         // Used by the 'access_token' method (a bearer token you manage yourself)

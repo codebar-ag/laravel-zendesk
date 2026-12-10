@@ -33,6 +33,7 @@ knowledge base and online communities.
 | Method                                      | Config value   | Supported |
 |---------------------------------------------|----------------|:---------:|
 | OAuth client credentials (server to server) | `oauth`        |     ✅     |
+| OAuth authorization code (on behalf of a user, with PKCE) | –     |     ✅     |
 | OAuth access token (managed by your app)    | `access_token` |     ✅     |
 | API token                                   | –              |  ❌ (until v14)  |
 | Basic Auth (email + password)               | –              |  ❌ (until v14)  |
@@ -69,6 +70,7 @@ ZENDESK_OAUTH_CLIENT_ID=your-oauth-client-identifier # required for 'oauth'
 ZENDESK_OAUTH_CLIENT_SECRET=your-oauth-client-secret # required for 'oauth'
 ZENDESK_OAUTH_SCOPES="read write"                    # optional, space separated, default "read write"
 ZENDESK_OAUTH_EXPIRES_IN=                            # optional, token lifetime in seconds (300 - 172800)
+ZENDESK_OAUTH_REDIRECT_URI=                          # only for the authorization code flow
 ZENDESK_CACHE_STORE=                                 # optional, cache store for access tokens, default store if empty
 ```
 
@@ -105,6 +107,78 @@ $connector->authenticate(new TokenAuthenticator($user->zendesk_access_token));
 ```
 
 The package does not refresh tokens that you pass in this way.
+
+### Acting on behalf of a Zendesk user (authorization code flow)
+
+Use this flow when each agent connects their own Zendesk account. The token then acts as that user, not as the admin who created the OAuth client. The package builds the authorization URL, exchanges the code and refreshes tokens. Routes, the session and token storage stay in your app.
+
+Add the redirect URL of your callback route to the OAuth client in Zendesk and to your `.env`:
+
+```dotenv
+ZENDESK_OAUTH_REDIRECT_URI=https://your-app.test/zendesk/callback
+```
+
+Send the user to Zendesk:
+
+```php
+use CodebarAg\Zendesk\Auth\ZendeskOAuthConnector;
+use CodebarAg\Zendesk\Facades\Zendesk;
+
+$verifier = ZendeskOAuthConnector::generateCodeVerifier();
+$oauth = Zendesk::oauth()->withCodeVerifier($verifier); // PKCE, recommended
+
+$url = $oauth->getAuthorizationUrl();
+
+session(['zendesk.state' => $oauth->getState(), 'zendesk.verifier' => $verifier]);
+
+return redirect()->away($url);
+```
+
+Handle the callback. Zendesk authorization codes are valid for 120 seconds:
+
+```php
+$authenticator = Zendesk::oauth()
+    ->withCodeVerifier(session()->pull('zendesk.verifier'))
+    ->getAccessToken(
+        code: $request->query('code'),
+        state: $request->query('state'),
+        expectedState: session()->pull('zendesk.state'),
+    );
+
+$user->update([
+    'zendesk_access_token' => $authenticator->getAccessToken(),
+    'zendesk_refresh_token' => $authenticator->getRefreshToken(),
+    'zendesk_token_expires_at' => $authenticator->getExpiresAt(),
+]);
+```
+
+Use the token, and refresh it when it has expired:
+
+```php
+use Saloon\Http\Auth\AccessTokenAuthenticator;
+
+$authenticator = new AccessTokenAuthenticator(
+    $user->zendesk_access_token,
+    $user->zendesk_refresh_token,
+    $user->zendesk_token_expires_at?->toDateTimeImmutable(),
+);
+
+if ($authenticator->hasExpired()) {
+    $authenticator = Zendesk::oauth()->refreshAccessToken($authenticator);
+    // store the new access token AND the new refresh token
+}
+
+$connector = new ZendeskConnector();
+$connector->authenticate($authenticator);
+```
+
+- **Refresh tokens rotate.** Every refresh returns a new access token and a new refresh token and invalidates the old pair, so always store both. Refresh under a lock if several workers use the same user's token.
+- If the refresh token has expired (30 days by default), send the user through the flow again.
+- If the user denies access, Zendesk redirects back with `error` and `error_description` and without a `code`.
+- A rejected code or refresh token throws Saloon's `RequestException`; a `state` that does not match throws `InvalidStateException`. Always pass `expectedState`.
+- `Zendesk::oauth()->getUser($authenticator)` returns the Zendesk user the token belongs to (`GET /api/v2/users/me`).
+- For another account, pass the values at runtime: `Zendesk::oauth('acme', new OAuthCredentials(...), 'https://your-app.test/zendesk/callback')`.
+- The client needs a secret (confidential client). The scopes come from `ZENDESK_OAUTH_SCOPES` or the `OAuthCredentials`.
 
 ## Usage
 
