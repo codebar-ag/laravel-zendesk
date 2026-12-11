@@ -1,0 +1,32 @@
+{
+    "statusCode": 401,
+    "headers": {
+        "Date": "Thu, 10 Dec 2026 16:40:06 GMT",
+        "Content-Type": "application\/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "keep-alive",
+        "Server": "cloudflare",
+        "Nel": "REDACTED",
+        "p3p": "CP=\"NOI DSP COR NID ADMa OPTa OUR NOR\"",
+        "vary": "Accept, Accept-Encoding",
+        "x-frame-options": "SAMEORIGIN",
+        "www-authenticate": "Basic realm=\"OAuth2 Token Endpoint\"",
+        "set-cookie": "REDACTED",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "cache-control": "no-cache",
+        "x-zendesk-origin-server": "REDACTED",
+        "x-request-id": "REDACTED",
+        "x-runtime": "0.048538",
+        "x-envoy-upstream-service-time": "52",
+        "x-request-validation": "ignored",
+        "zendesk-service": "classic",
+        "x-zendesk-zorg": "yes",
+        "Report-To": "REDACTED",
+        "via": "zorg",
+        "x-envoy-decorator-operation": "\/oauth",
+        "cf-cache-status": "DYNAMIC",
+        "CF-RAY": "REDACTED"
+    },
+    "data": "{\"error\":\"invalid_client\",\"error_description\":\"The client identifier provided is invalid, the client failed to authenticate, the client did not include its credentials, provided multiple client credentials, or used unsupported credentials type.\"}",
+    "context": []
+}
